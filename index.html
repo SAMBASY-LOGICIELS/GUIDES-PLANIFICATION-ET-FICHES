@@ -1,0 +1,21 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Guides pédagogiques – SSL</title>
+<style>body{font-family:system-ui,Arial;margin:0;background:#f1f5f9;color:#0f172a}header{background:linear-gradient(120deg,#0f766e,#0f172a);color:#fff;padding:22px 16px;text-align:center}h1{margin:0;font-size:24px}main{max-width:900px;margin:auto;padding:16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.c{background:#fff;border-radius:16px;padding:14px;box-shadow:0 4px 14px #0001;display:flex;flex-direction:column;gap:6px}.c b{font-size:15px}.c small{color:#64748b}a.b{display:inline-block;margin:6px 6px 0 0;padding:8px 14px;border-radius:12px;color:#fff;font-weight:800;text-decoration:none;background:#16a34a}a.d{background:#2563eb}</style></head><body>
+<header><h1>📘 Guides pédagogiques</h1><p>Samba Sy Logiciels (SSL) – Français et Mohebs (wolof)</p></header><main id="l"></main>
+<script>
+// Les PDF sont à la racine du dépôt, à côté de ce fichier index.html
+const G=[
+["GUIDE 2 ème ETAPE.pdf","Guide 2ᵉ étape (CE1 – CE2)","Français • 227 pages"],
+["GUIDE 3 ème ETAPE.pdf","Guide 3ᵉ étape (CM1 – CM2)","Français • 358 pages"],
+["GUIDE CI WOLOF TOME 1.pdf","Mohebs CI (wolof) – Tome 1","Mohebs • 204 pages"],
+["GUIDE CI WOLOF TOME 2.pdf","Mohebs CI (wolof) – Tome 2","Mohebs • 155 pages"],
+["GUIDE CP WOLOF TOME 1.pdf","Mohebs CP (wolof) – Tome 1","Mohebs • 282 pages"],
+["GUIDE CP WOLOF TOME 2.pdf","Mohebs CP (wolof) – Tome 2","Mohebs • 235 pages"],
+["GUIDE CE1 WOLOF.pdf","Mohebs CE1 (wolof)","Mohebs • 200 pages"],
+["MOHEBS_GUIDE_MATHS_CI_WOLOF.pdf","Mohebs – Mathématiques CI (wolof)","Mathématiques • 284 pages"],
+["MOHEBS_GUIDE_MATHS_CP_WOLOF.pdf","Mohebs – Mathématiques CP (wolof)","Mathématiques • 172 pages"],
+["MOHEBS WOLOF.pdf","Mohebs – Présentation en wolof","Présentation • 6 pages"]
+];
+const L=document.getElementById('l');
+G.forEach(g=>{const u=encodeURIComponent(g[0]);
+L.insertAdjacentHTML('beforeend','<div class="c"><b>'+g[1]+'</b><small>'+g[2]+'</small><div><a class="b" href="'+u+'" target="_blank" rel="noopener">📖 Lire</a><a class="b d" href="'+u+'" download>⬇️ Télécharger</a></div></div>')});
+</script></body></html>
