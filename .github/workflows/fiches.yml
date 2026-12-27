@@ -1,10 +1,11 @@
 name: Mettre a jour fiches.json
 on:
   push:
-    paths: ['CI_*']
+    paths: ['CI_*', 'MOHEBS_CI_*']
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
 jobs:
   maj:
     runs-on: ubuntu-latest
@@ -12,22 +13,40 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           python3 - <<'PY'
-          import json,os,re
+          import json,os,re,unicodedata
+          nfc=lambda s:unicodedata.normalize('NFC',s)
+          MH=[('Lecture_Comp','Lecture compréhension','📚'),('Lecture','Lecture','📖'),('Ecriture','Écriture','✍️'),
+              ('Comp_','Compréhension à l’audition','👂'),('Fluidité','Fluidité','⏱️'),('Poésie','Poésie et récitation','🎭'),
+              ('Remédiation','Remédiation','🛠️'),('Production','Production d’écrits','📝'),('Graphisme','Graphisme','✏️'),
+              ('Langage','Langage (Wolof)','🗣️'),('Fiche d_int','Intégration','🧩'),('Intégration','Intégration','🧩')]
           D=json.load(open('fiches.json',encoding='utf-8'))
-          F=sorted((f for f in os.listdir('.') if f.startswith('CI_') and f.lower().endswith(('.doc','.docx','.pdf'))),key=lambda s:[int(x) if x.isdigit() else x for x in re.split(r'(\d+)',s)])
-          key=lambda f:'MOHEBS' if f.startswith('CI_MOHEBS') else f.split('_')[1]
-          dos={key(f):d for d in D for f in d[3]}
+          F=sorted((f for f in os.listdir('.') if f.startswith(('CI_','MOHEBS_CI_')) and f.lower().endswith(('.doc','.docx','.pdf'))),
+                   key=lambda s:[int(x) if x.isdigit() else x for x in re.split(r'(\d+)',s)])
           connus={f for d in D for f in d[3]}
           for d in D: d[3]=[f for f in d[3] if f in F]
+          def dossier(nom,icone,coul):
+              for d in D:
+                  if d[0]==nom: return d
+              D.append([nom,icone,coul,[]]); return D[-1]
           for f in F:
               if f in connus: continue
-              k=key(f)
-              if k not in dos:
-                  dos[k]=['Fiches '+k,'\U0001F4C4','#475569',[]];D.append(dos[k])
-              dos[k][3].append(f)
-          json.dump([d for d in D if d[3]],open('fiches.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
+              if f.startswith('MOHEBS_CI_'):
+                  r=nfc(f[10:])
+                  n,i=next(((n,i) for p,n,i in MH if r.startswith(p)),('Autres','📄'))
+                  d=dossier('Fiches MOHEBS '+n,i,'#00853f')
+              elif f.startswith('CI_MOHEBS'):
+                  d=dossier('Fiches MOHEBS Langage (Wolof)','🗣️','#00853f')
+              else:
+                  k=f.split('_')[1]
+                  d=next((d for d in D if any(x.startswith('CI_'+k+'_') for x in d[3])),None) or dossier('Fiches '+k,'📄','#475569')
+              d[3].append(f)
+          D=sorted((d for d in D if d[3]),key=lambda d:'MOHEBS' not in d[0])
+          json.dump(D,open('fiches.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
           PY
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
           git add fiches.json
           git diff --cached --quiet || (git commit -m "Mise a jour fiches.json" && git push)
+      - run: gh api -X POST repos/$GITHUB_REPOSITORY/pages/builds
+        env:
+          GH_TOKEN: ${{ github.token }}
